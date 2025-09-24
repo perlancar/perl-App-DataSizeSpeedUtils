@@ -1,0 +1,135 @@
+#!perl
+
+use 5.010001;
+use strict;
+use warnings;
+
+use Getopt::Long;
+
+# AUTHORITY
+# DATE
+# DIST
+# VERSION
+
+my $prog = $0 =~ /datasize/ ? "datasize-from-metric" : "dataspeed-from-metric";
+
+sub parse_cmdline {
+    Getopt::Long::Configure("gnu_getopt", "no_ignore_case");
+    my $res = GetOptions(
+        'help|h'           => sub {
+            print <<USAGE;
+Usage:
+  $prog [OPTIONS]... [NUMBER]...
+  $prog --help, -h
+  $prog --version, -v
+Options:
+For more details, see the manpage/documentation.
+USAGE
+            exit 0;
+        },
+        'version|v' => sub {
+            print "$prog version ", ($main::VERSION // 'dev'), "\n";
+            exit 0;
+        },
+    );
+    exit 99 if !$res;
+}
+
+sub run {
+    my @numbers;
+    if (@ARGV) {
+        @numbers = @ARGV;
+    } else {
+        while (<>) {
+            chomp;
+            push @numbers, $_;
+        }
+    }
+
+    require Data::Sah::Coerce;
+    my $c = Data::Sah::Coerce::gen_coercer(
+        type               => 'float',
+        coerce_rules       => ['From_str::suffix_' . ($prog eq 'datasize-from-metric' ? 'datasize' : 'dataspeed')],
+    );
+
+    for my $number (@numbers) {
+        print $c->($number), "\n";
+    }
+}
+
+# MAIN
+
+parse_cmdline();
+run();
+
+1;
+# ABSTRACT: Convert number from metric prefix, e.g. '10KB' or '10Kbps' to '1024'
+# PODNAME:
+
+=head1 SYNOPSIS
+
+ datasize-from-metric [OPTION]... [NUMBER]...
+ echo 'NUMBER' | datasize-from-metric [OPTION]...
+
+ dataspeed-from-metric [OPTION]... [NUMBER]...
+ echo 'NUMBER' | dataspeed-from-metric [OPTION]...
+
+See examples in L</EXAMPLES>.
+
+
+=head1 DESCRIPTION
+
+
+=head1 OPTIONS
+
+=over
+
+=item * --help, -h
+
+Show help message then exit.
+
+=item * --version, -v
+
+Show version then exit.
+
+=back
+
+
+=head1 EXIT CODES
+
+0 on success.
+
+255 on I/O error.
+
+99 on command-line options error.
+
+
+=head1 FAQ
+
+
+=head1 EXAMPLES
+
+ # numbers can be specified as command-line arguments ...
+ % datasize-from-metric 10.1KB 9.8MB
+ 10342.4
+ 10276044.8
+
+ % dataspeed-from-metric 13Mbps 1.5Kbps 1.5KB/s
+ 1703936
+ 192
+ 1536
+
+ # ... or read from stdin
+ % echo 10KB | datasize-from-metric
+ 10240
+
+ # undetected format will be re-outputted as-is
+ % echo foo | datasize-from-metric
+ foo
+
+
+=head1 SEE ALSO
+
+L<datasize-to-metric>, L<dataspeed-to-metric>.
+
+=cut

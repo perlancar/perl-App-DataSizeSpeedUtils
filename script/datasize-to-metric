@@ -11,10 +11,10 @@ use Getopt::Long;
 # DIST
 # VERSION
 
-my $prog = $0 =~ /datasize/ ? "datasize" : "dataspeed";
+my $prog = $0 =~ /datasize/ ? "datasize-to-metric" : "dataspeed-to-metric";
 
 my %Opts = (
-    additional_prefix => ($prog eq 'datasize' ? "B" : "bps"),
+    additional_prefix => ($prog eq 'datasize-to-metric' ? "B" : "bps"),
     uppercase_k => 1,
     base => 2,
     precision => 1,
@@ -102,7 +102,7 @@ See examples in L</EXAMPLES>.
 
 =item * --additional-prefix, -p
 
-Set additional prefix. Default is "B" (for B<datasize-to-metric) or "bps" (for
+Set additional prefix. Default is "B" (for B<datasize-to-metric>) or "bps" (for
 B<dataspeed-to-metric>).
 
 =item * --no-uppercase-k
@@ -117,6 +117,14 @@ Default 2 (binary or base-2 prefix). To use base-10 prefix, set to 10.
 =item * --precision=i
 
 Default 1.
+
+=item * --help, -h
+
+Show help message then exit.
+
+=item * --version, -v
+
+Show version then exit.
 
 =back
 
@@ -135,6 +143,7 @@ Default 1.
 
 =head1 EXAMPLES
 
+ # numbers can be specified as command-line arguments ...
  % datasize-to-metric 1000 10000000
  1000.0B
  9.5MB
@@ -143,6 +152,7 @@ Default 1.
  2.0Kbps
  19.1Mbps
 
+ # ... or read from stdin
  % echo 10000 | datasize-to-metric --no-uppercase-k
  9.8kB
 
